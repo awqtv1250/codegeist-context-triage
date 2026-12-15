@@ -1,5 +1,5 @@
 import Resolver from '@forge/resolver';
-import api, { route, storage } from '@forge/api';
+import api, { route } from '@forge/api';
 import { scoreIssue } from './scoring.js';
 
 const resolver = new Resolver();
@@ -42,15 +42,7 @@ resolver.define('getTriage', async ({ context }) => {
   const ctx = normalize(await res.json());
   const result = scoreIssue(ctx);
 
-  // Snapshot history in Forge storage so teams see risk trend, not just a number.
-  const storeKey = `triage-${issueKey}`;
-  const previous = (await storage.get(storeKey)) || [];
-  const last = previous[previous.length - 1];
-  const trend = last ? result.score - last.score : null;
-  const history = [...previous.slice(-9), { at: new Date().toISOString(), score: result.score }];
-  await storage.set(storeKey, history);
-
-  return { ctx, ...result, trend, checks: history.length };
+  return { ctx, ...result, trend: null, checks: 1 };
 });
 
 export const handler = resolver.getDefinitions();
