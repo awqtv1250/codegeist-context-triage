@@ -8,7 +8,7 @@
   },
   "description": "Context Triage \u2014 Jira issue risk scoring from connected work context (Forge, no paid LLM)",
   "devDependencies": {
-    "@forge/cli": "^12.0.0"
+    "@forge/cli": "^16.0.0"
   },
   "name": "context-triage",
   "private": true,
