@@ -41,8 +41,9 @@ jobs:
           git add manifest.yml
           git diff --cached --quiet || (git commit -m "Register Forge app id" && git push)
       - run: npx forge deploy -e development --non-interactive
-      - run: npx forge install -e development --site awqtv1250.atlassian.net --product Jira --confirm-scopes --non-interactive
+      - run: npx forge install -e development --upgrade --site awqtv1250.atlassian.net --product Jira --confirm-scopes --non-interactive
       - run: npx forge install list -e development
+      - run: npx forge deploy -e production --non-interactive
       - name: Save manifest with app id
         uses: actions/upload-artifact@v4
         with:
