@@ -1,8 +1,5 @@
-import Resolver from '@forge/resolver';
 import api, { route } from '@forge/api';
 import { scoreIssue } from './scoring.js';
-
-const resolver = new Resolver();
 
 function normalize(issue) {
   const f = issue.fields || {};
@@ -33,7 +30,7 @@ function normalize(issue) {
   };
 }
 
-resolver.define('getTriage', async ({ context }) => {
+async function getTriage({ context }) {
   const issueKey = context.extension.issue.key;
   const res = await api.asUser().requestJira(
     route`/rest/api/3/issue/${issueKey}?fields=summary,priority,status,assignee,created,updated,duedate,labels,description,comment,issuelinks`
@@ -43,6 +40,9 @@ resolver.define('getTriage', async ({ context }) => {
   const result = scoreIssue(ctx);
 
   return { ctx, ...result, trend: null, checks: 1 };
-});
+}
 
-export const handler = resolver.getDefinitions();
+export const handler = async ({ call, context }) => {
+  if (call.functionKey !== 'getTriage') throw new Error(`Unknown function ${call.functionKey}`);
+  return JSON.parse(JSON.stringify(await getTriage({ context })));
+};
