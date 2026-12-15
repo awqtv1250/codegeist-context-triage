@@ -1,0 +1,20 @@
+{
+  "dependencies": {
+    "@forge/api": "^4.0.0",
+    "@forge/bridge": "^5.0.0",
+    "@forge/react": "^10.0.0",
+    "@forge/resolver": "^1.6.0",
+    "react": "^18.3.1"
+  },
+  "description": "Context Triage \u2014 Jira issue risk scoring from connected work context (Forge, no paid LLM)",
+  "devDependencies": {
+    "@forge/cli": "^12.0.0"
+  },
+  "name": "context-triage",
+  "private": true,
+  "scripts": {
+    "test": "node --test test/scoring.test.js"
+  },
+  "version": "1.0.0",
+  "type": "module"
+}
