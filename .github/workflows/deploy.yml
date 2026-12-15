@@ -20,7 +20,7 @@ jobs:
           if grep -q "id: ari:cloud:ecosystem::app/" manifest.yml; then
             echo "app id already in manifest"
           else
-            npx forge register context-triage --accept-terms --non-interactive
+            npx forge register context-triage --accept-terms
           fi
           grep -A2 "^app:" manifest.yml || true
       - run: npx forge deploy --non-interactive
