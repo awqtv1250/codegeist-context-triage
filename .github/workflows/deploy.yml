@@ -1,0 +1,33 @@
+name: Deploy Forge app
+on:
+  workflow_dispatch:
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      FORGE_EMAIL: ${{ secrets.FORGE_EMAIL }}
+      FORGE_API_TOKEN: ${{ secrets.FORGE_API_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install
+      - run: npx forge settings set usage-analytics false
+      - run: npx forge whoami
+      - name: Register app if needed
+        run: |
+          if grep -q "id: ari:cloud:ecosystem::app/" manifest.yml; then
+            echo "app id already in manifest"
+          else
+            npx forge register context-triage --accept-terms --non-interactive
+          fi
+          grep -A2 "^app:" manifest.yml || true
+      - run: npx forge deploy --non-interactive
+      - run: npx forge install --site awqtv1250.atlassian.net --product Jira --confirm-scopes --non-interactive
+      - run: npx forge install list
+      - name: Save manifest with app id
+        uses: actions/upload-artifact@v4
+        with:
+          name: manifest
+          path: manifest.yml
