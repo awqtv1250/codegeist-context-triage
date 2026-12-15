@@ -20,7 +20,16 @@ jobs:
           if grep -q "id: ari:cloud:ecosystem::app/" manifest.yml; then
             echo "app id already in manifest"
           else
-            npx forge register context-triage --accept-terms
+            npx forge developer-spaces list --json > spaces.json || echo "[]" > spaces.json
+            cat spaces.json
+            SPACE_ID=$(node -e "const fs=require('fs');try{const d=JSON.parse(fs.readFileSync('spaces.json','utf8'));const a=Array.isArray(d)?d:(d.spaces||d.data||[]);console.log(a[0]?(a[0].id||a[0].developerSpaceId||''): '')}catch(e){console.log('')}")
+            if [ -z "$SPACE_ID" ]; then
+              npx forge developer-spaces create awqtv1250-space --json --non-interactive > space.json
+              cat space.json
+              SPACE_ID=$(node -e "const fs=require('fs');const d=JSON.parse(fs.readFileSync('space.json','utf8'));console.log(d.id||d.developerSpaceId||(d.space&&d.space.id)||'')")
+            fi
+            echo "space: $SPACE_ID"
+            npx forge register context-triage --accept-terms -s "$SPACE_ID"
           fi
           grep -A2 "^app:" manifest.yml || true
       - run: npx forge deploy --non-interactive
